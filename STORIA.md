@@ -10,13 +10,14 @@ problemi non ancora risolti in "Cose aperte".
 ---
 
 ## Cos'è
-PWA "Cassaforte Password" di GC CodeLab (Giovanni Cavallo): custodisce password, carte, Wi-Fi, note e foto,
+PWA **"ScudoPass"** (ex "Cassaforte Password") di GC CodeLab (Giovanni Cavallo): custodisce password, carte, Wi-Fi, documenti, note e foto,
 tutto cifrato sul dispositivo (AES-256). Sito: **https://cassaforte.gccodelab.it** (Firebase Hosting).
 Dettagli tecnici e procedura di pubblicazione: `CLAUDE.md` / `GEMINI.md`.
 
 ## Versioni (dalla più recente)
 | Data | Versione | Cosa |
 |---|---|---|
+| 20/12/2026 | 1.19.0 | 🛡️ Cambio nome dell'app in **ScudoPass** (interfaccia, manifest PWA, guida, stampe, Kit di Emergenza e file di backup) + ☁️ **Cloud Sync PRO** su invito/codice pre-autorizzato (con supporto a scadenza e sospensione; uso locale e backup manuale su file restano gratuiti; compatibilità totale con i codici già attivi) |
 | 20/12/2026 | 1.18.7 | 📋 Nella vista a elenco, cliccando l'icona (o il nome) di una riga si apre la scheda completa sul posto con note, foto, Mostra e Sito; si richiude ricliccando l'icona o la freccia ▲ |
 | 23/11/2026 | 1.18.6 | Musica spenta subito con app chiusa, in sottofondo o congelata dal telefono, anche premendo play dalla notifica (modifica di Gemini, già online come 1.18.5; versione e novità aggiunte da Claude) |
 | 23/11/2026 | 1.18.5 | Password note agli hacker nel punteggio Salute, nel filtro "Da controllare" e con 🚨 nella vista a elenco (modifica di Gemini, già online come 1.18.4; versione e novità aggiunte da Claude) |

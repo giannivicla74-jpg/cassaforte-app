@@ -10,7 +10,7 @@
 <link rel="preload" as="image" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Cassaforte</title>
+<title>ScudoPass</title>
 <style>
 :root{--bg:#f0f3f1;--card:#fff;--ink:#12222a;--mute:#62747b;--line:#dbe3e0;--soft:#eaf0ee;--acc:#14313a;--on:#fff;--brass:#b5842a;--bad:#b3261e;--glow:rgba(181,132,42,.14);--sh:0 1px 2px rgba(18,34,42,.06),0 6px 20px rgba(18,34,42,.06);--avl:38%;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b161b;--card:#14252c;--ink:#e8efed;--mute:#8da2a9;--line:#24383f;--soft:#1b3038;--acc:#d6a540;--on:#10191d;--brass:#d6a540;--bad:#ff8a80;--glow:rgba(214,165,64,.12);--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);--avl:34%;color-scheme:dark}}
@@ -181,6 +181,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--a
 .stat-box{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
 .badge-ok{color:#2f9e6b;font-weight:600}
 .badge-no{color:var(--bad);font-weight:600}
+.pro-pill{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--brass);color:var(--on);vertical-align:middle;margin-left:5px}
 dialog#dlgHelp{max-height:86vh;overflow-y:auto}
 .guide-sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .guide-sec h4{margin:0 0 6px;font-size:1rem;display:flex;align-items:center;gap:8px}
@@ -291,7 +292,7 @@ li.it{transition:transform .15s,box-shadow .15s}
 .sw{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 6px;font-size:.85rem;font-weight:600}
 .sw span{width:24px;height:24px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:.7rem;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .sw.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
-/* Riflesso di luce sulla scritta "Cassaforte": ogni 5 s una luce del colore scelto attraversa il nome */
+/* Riflesso di luce sulla scritta "ScudoPass": una luce del colore scelto attraversa il nome */
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .brand h1,#lock h1{
     --shine:var(--brass);--core:color-mix(in srgb,var(--brass) 55%,#fff3c4);
@@ -452,8 +453,8 @@ li.ln:first-child{border-top:0}
 
 <main id="lock">
   <div class="card lockcard">
-    <div class="logo"><img src="icon-192.png" alt="Cassaforte"></div>
-    <h1>Cassaforte</h1>
+    <div class="logo"><img src="icon-192.png" alt="ScudoPass"></div>
+    <h1>ScudoPass</h1>
     <p class="mute" id="lockMsg"></p>
     <form id="lockForm" autocomplete="off">
       <label for="mp">Password principale</label>
@@ -480,7 +481,7 @@ li.ln:first-child{border-top:0}
 <div id="app" class="wrap hide">
   <header class="bar">
     <div class="row">
-      <div class="brand grow"><span class="mark"><img src="icon-192.png" alt="Cassaforte"></span><div><h1>Cassaforte</h1><div class="mute small" id="count"></div></div></div>
+      <div class="brand grow"><span class="mark"><img src="icon-192.png" alt="ScudoPass"></span><div><h1>ScudoPass</h1><div class="mute small" id="count"></div></div></div>
       <button class="btn s" id="bTheme" title="Tema giorno / notte" aria-label="Tema giorno / notte"></button>
       <button class="btn s" id="bMusic" title="Musica" aria-label="Musica"></button>
       <button class="btn s" id="bHelp" title="Manuale e sicurezza"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="lbl"> Guida</span></button>
@@ -521,7 +522,7 @@ li.ln:first-child{border-top:0}
   <ul id="list"></ul>
   <input type="file" id="file" accept="application/json,.json" class="hide">
   <input type="file" id="fileCsv" accept=".csv,text/csv" class="hide">
-  <button type="button" class="btn feat-btn" id="bFeat">✨ Tutto quello che sa fare la Cassaforte</button>
+  <button type="button" class="btn feat-btn" id="bFeat">✨ Tutto quello che sa fare ScudoPass</button>
   <footer class="app-credit">
     <span class="code-sym">&lt;/&gt;</span> Software Engineered &amp; Designed by: <strong>GC CodeLab &bull; Giovanni Cavallo</strong> <span class="ver">v<span class="appver"></span></span>
   </footer>
@@ -640,9 +641,9 @@ li.ln:first-child{border-top:0}
 </dialog>
 <dialog id="dlgSet"><div style="padding:20px">
   <h1>Opzioni & Sicurezza</h1>
-  <button type="button" class="btn feat-btn" id="bFeatSet" style="margin-top:12px">✨ Tutto quello che sa fare la Cassaforte</button>
+  <button type="button" class="btn feat-btn" id="bFeatSet" style="margin-top:12px">✨ Tutto quello che sa fare ScudoPass</button>
 
-  <h3>📊 Statistiche &amp; Livello Cassaforte</h3>
+  <h3>📊 Statistiche &amp; Livello ScudoPass</h3>
   <div class="stat-box" id="statsBox"></div>
 
   <h3>Aspetto</h3>
@@ -702,15 +703,15 @@ li.ln:first-child{border-top:0}
   </div>
 
   <div class="stat-box" id="cloudBox">
-    <div style="font-weight:600;margin-bottom:4px">☁️ Cloud Sync Cifrato (Anti-rottura telefono / Multi-dispositivo)</div>
-    <p class="mute small" id="cloudInfo" style="margin:0 0 10px">Salva automaticamente una copia cifrata sul Cloud a ogni modifica. Nemmeno il server può leggerla senza la tua Password Principale.</p>
+    <div style="font-weight:600;margin-bottom:4px">☁️ Cloud Sync Cifrato <span class="pro-pill">PRO</span> <span class="mute small" style="font-weight:400">(Anti-rottura telefono / Multi-dispositivo)</span></div>
+    <p class="mute small" id="cloudInfo" style="margin:0 0 10px">Salva in automatico una copia cifrata sul Cloud a ogni modifica (Zero-Knowledge: nemmeno il server può leggerla). L'uso sul dispositivo e il backup manuale su file / WhatsApp / Drive sono sempre gratuiti; il Cloud Sync automatico si attiva con un Codice Cloud PRO.</p>
     <div id="cloudCodeWrap" class="pwbox hide" style="margin:0 0 10px">
       <div><div class="mute small" style="font-family:system-ui,sans-serif">Il tuo Codice Cloud (conservalo insieme alla password!):</div><b id="cloudCodeTxt"></b></div>
       <button type="button" class="btn s" id="bCopyCloud">Copia codice</button>
     </div>
     <div class="row" style="flex-wrap:wrap;gap:8px">
-      <button type="button" class="btn s p" id="bCloudEnable">Attiva Cloud Sync automatico</button>
-      <button type="button" class="btn s" id="bCloudLink">Ho già un Codice Cloud</button>
+      <button type="button" class="btn s p" id="bCloudLink">🔑 Attiva con Codice Cloud</button>
+      <a class="btn s" id="bCloudReq" href="mailto:info@gccodelab.it?subject=Richiesta%20Codice%20Cloud%20PRO%20-%20ScudoPass&amp;body=Ciao%2C%20vorrei%20richiedere%20un%20Codice%20Cloud%20PRO%20per%20attivare%20il%20backup%20automatico%20su%20ScudoPass.">✉️ Richiedi Codice PRO</a>
       <button type="button" class="btn s hide" id="bCloudPull">Scarica da Cloud ora</button>
       <button type="button" class="btn s hide" id="bCloudKit">📄 Kit di Emergenza (QR)</button>
       <button type="button" class="btn s d hide" id="bCloudDisable">Disattiva Cloud</button>
@@ -792,7 +793,7 @@ li.ln:first-child{border-top:0}
 <dialog id="dlgHelp">
   <div style="padding:20px">
     <div class="row" style="margin-bottom:14px">
-      <div class="grow"><h1 style="margin:0">Manuale & Sicurezza</h1><div class="mute small">Come funziona la tua Cassaforte e perché il backup è vitale</div></div>
+      <div class="grow"><h1 style="margin:0">Manuale & Sicurezza</h1><div class="mute small">Come funziona ScudoPass e perché il backup è vitale</div></div>
       <button class="btn s" id="bHelpClose">✕ Chiudi</button>
     </div>
 
@@ -803,10 +804,10 @@ li.ln:first-child{border-top:0}
 
     <div class="guide-sec">
       <h4>🛡️ 1. Come funziona (100% Locale + Cloud Zero-Knowledge opzionale)</h4>
-      <p>A differenza dei gestori di password commerciali con abbonamento, <b>Cassaforte non richiede registrazioni e non traccia nulla</b>:</p>
+      <p>A differenza dei gestori di password commerciali con abbonamento obbligatorio, <b>ScudoPass non richiede registrazioni e non traccia nulla</b>:</p>
       <ul>
         <li><b>Di default è 100% locale</b>: tutte le password restano nella memoria protetta del browser e l'app funziona sempre, anche <b>offline</b> senza Internet.</li>
-        <li><b>Cloud Sync Cifrato (opzionale)</b>: solo se scegli tu di attivarlo in <b>Opzioni</b>, l'app salva una copia di emergenza sul Cloud già chiusa a chiave sul tuo dispositivo (<i>Zero-Knowledge</i>: nemmeno il server può sapere cosa contiene).</li>
+        <li><b>Cloud Sync Cifrato PRO (su attivazione)</b>: se hai un <b>Codice Cloud PRO</b>, l'app salva in automatico una copia di emergenza sul Cloud già chiusa a chiave sul tuo dispositivo (<i>Zero-Knowledge</i>: nemmeno il server può sapere cosa contiene), mentre il backup manuale su file / WhatsApp / Google Drive è sempre gratuito per tutti.</li>
         <li>Nessun account email da registrare, nessuna pubblicità e nessuna profilazione.</li>
       </ul>
     </div>
@@ -827,21 +828,21 @@ li.ln:first-child{border-top:0}
       <p>Se il telefono si rompe, viene smarrito o cancelli i dati del browser, hai <b>3 modi semplici</b> per non perdere mai nulla. Puoi usarne uno solo oppure combinarli insieme:</p>
 
       <div class="callout">
-        <b>☁️ SOLUZIONE 1: Cloud Sync Cifrato Automatico (Consigliata — Zero pensieri)</b><br>
-        Ideale se non vuoi ricordarti di fare il backup a mano o se usi sia lo smartphone sia il PC.
+        <b>☁️ SOLUZIONE 1: Cloud Sync Cifrato PRO (Automatico — Zero pensieri)</b><br>
+        Ideale se non vuoi ricordarti di fare il backup a mano o se usi sia lo smartphone sia il PC (servizio su attivazione con Codice Cloud PRO; il backup manuale della Soluzione 2 è sempre gratuito).
       </div>
       <p><b>Come si attiva passo-passo:</b></p>
       <ul>
         <li><b>Passo 1:</b> Tocca il pulsante <b>⚙️ Opzioni</b> in alto a destra.</li>
-        <li><b>Passo 2:</b> Nel riquadro <b>☁️ Cloud Sync Cifrato</b>, tocca <b>"Attiva Cloud Sync automatico"</b>.</li>
-        <li><b>Passo 3:</b> L'app crea il tuo <b>Codice Cloud</b> personale di 16 caratteri (diviso in 4 blocchi). Tocca <b>"Copia codice"</b> e scrivilo su un foglio insieme alla tua Password Principale.</li>
+        <li><b>Passo 2:</b> Nel riquadro <b>☁️ Cloud Sync Cifrato PRO</b>, tocca <b>"🔑 Attiva con Codice Cloud"</b> (se non ne hai ancora uno, tocca <b>"✉️ Richiedi Codice PRO"</b>).</li>
+        <li><b>Passo 3:</b> Inserisci il tuo <b>Codice Cloud PRO</b> personale di 16 caratteri e premi <b>Attiva Cloud</b>. Conserva il codice su un foglio insieme alla tua Password Principale.</li>
         <li><b>Passo 4 (Automatico):</b> Da quel momento non devi fare più nulla! A ogni password aggiunta o modificata, l'app aggiorna da sola la copia cifrata sul Cloud.</li>
       </ul>
       <div class="ex-mock" aria-label="Esempio visivo Soluzione 1">
-        <div class="ex-mock-t">🖼️ Esempio visivo — Riquadro Cloud Sync attivo in Opzioni</div>
+        <div class="ex-mock-t">🖼️ Esempio visivo — Riquadro Cloud Sync PRO attivo in Opzioni</div>
         <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px">
-          <div style="font-weight:700;margin-bottom:4px">☁️ Cloud Sync Cifrato</div>
-          <div class="small" style="margin-bottom:8px"><span class="badge-ok">● Cloud Sync attivo</span>: ogni modifica viene salvata cifrata sul Cloud.</div>
+          <div style="font-weight:700;margin-bottom:4px">☁️ Cloud Sync Cifrato <span class="pro-pill">PRO</span></div>
+          <div class="small" style="margin-bottom:8px"><span class="badge-ok">● Cloud Sync PRO attivo</span>: ogni modifica viene salvata cifrata sul Cloud.</div>
           <div class="pwbox" style="margin:0">
             <div><div class="mute small" style="font-family:system-ui,sans-serif">Il tuo Codice Cloud:</div><b>K7M9-P4X2-R8W3-L5N6</b></div>
             <span class="ex-pill">Copia codice</span>
@@ -856,12 +857,12 @@ li.ln:first-child{border-top:0}
 
       <details style="background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0" open>
         <summary style="color:var(--ink);font-size:.9rem">🔍 Approfondimento: Come funziona davvero il Cloud Sync Cifrato?</summary>
-        <p style="margin-top:8px">Immagina il <b>Cloud Sync Cifrato</b> esattamente come una <b>cassetta di sicurezza anonima in banca</b>:</p>
+        <p style="margin-top:8px">Immagina il <b>Cloud Sync Cifrato PRO</b> esattamente come una <b>cassetta di sicurezza anonima in banca</b>:</p>
 
-        <p><b>1. Cosa succede quando tocchi "Attiva Cloud Sync automatico"?</b><br>
-        Quando premi quel pulsante in <b>Opzioni</b>, l'app fa tre cose in un istante:</p>
+        <p><b>1. Cosa succede quando inserisci il tuo Codice Cloud PRO?</b><br>
+        Quando attivi il codice in <b>Opzioni</b>, l'app fa queste cose in un istante:</p>
         <ul>
-          <li><b>Ti assegna una cassetta segreta tutta tua:</b> genera un codice casuale di 16 lettere e numeri, ad esempio <code>K7M9-P4X2-R8W3-L5N6</code> (il tuo <b>Codice Cloud</b>).</li>
+          <li><b>Collega la tua cassetta segreta riservata:</b> identificata dal codice di 16 lettere e numeri, ad esempio <code>K7M9-P4X2-R8W3-L5N6</code> (il tuo <b>Codice Cloud</b>).</li>
           <li><b>Chiude le tue password dentro un forziere:</b> prende tutti i tuoi account e li cifra sul tuo telefono usando la tua <b>Password Principale</b> (<code>AES-256</code>).</li>
           <li><b>Spedisce il forziere chiuso sul Cloud:</b> lo salva in modo sicuro e automatico online.</li>
         </ul>
@@ -901,13 +902,13 @@ li.ln:first-child{border-top:0}
         <p><b>4. Quando ti tornerà utile? (I 2 casi reali)</b></p>
         <ul>
           <li><b>Caso 1 — Se ti si rompe o ti rubano il cellulare:</b> compri il telefono nuovo, apri <b>cassaforte.gccodelab.it</b>, tocchi <b>"☁️ Telefono nuovo o rotto? Ripristina da Cloud / Backup"</b>, inserisci il tuo <b>Codice Cloud</b> (per trovare il forziere) e la tua <b>Password Principale</b> (per aprirlo). In 1 secondo tutte le tue password ricompaiono sul telefono nuovo, fino all'ultima modifica fatta prima che il vecchio telefono si rompesse!</li>
-          <li><b>Caso 2 — Se vuoi avere le stesse password anche sul PC:</b> apri l'app sul computer, vai in <b>Opzioni → Cloud Sync Cifrato</b> e clicchi <b>"Ho già un Codice Cloud"</b>. Inserisci il Codice Cloud del tuo telefono: l'app scarica gli account dal Cloud e collega anche il computer alla stessa cassetta!</li>
+          <li><b>Caso 2 — Se vuoi avere le stesse password anche sul PC:</b> apri l'app sul computer, vai in <b>Opzioni → Cloud Sync Cifrato PRO</b> e clicchi <b>"🔑 Attiva con Codice Cloud"</b>. Inserisci il Codice Cloud del tuo telefono: l'app scarica gli account dal Cloud e collega anche il computer alla stessa cassetta!</li>
         </ul>
       </details>
 
       <div class="callout" style="margin-top:16px">
-        <b>📁 SOLUZIONE 2: Salvataggio File su Google Drive, WhatsApp o PC</b><br>
-        Ideale se preferisci custodire tu stesso il file <code>.json</code> cifrato nel tuo Google Drive, iCloud o nella chat di WhatsApp.
+        <b>📁 SOLUZIONE 2 (Sempre Gratuita): Salvataggio File su Google Drive, WhatsApp o PC</b><br>
+        Inclusa gratis per tutti: custodisci tu stesso il file <code>.json</code> cifrato nel tuo Google Drive, iCloud o nella chat di WhatsApp.
       </div>
       <p><b>Come funziona su Smartphone (Android / iPhone) passo-passo:</b></p>
       <ul>
@@ -963,12 +964,12 @@ li.ln:first-child{border-top:0}
         <li><b>Passo 2:</b> Nella schermata iniziale, tocca la scritta dorata sotto il pulsante principale:<br>
           <b>"☁️ Telefono nuovo o rotto? Ripristina da Cloud / Backup"</b>.</li>
         <li><b>Passo 3 — Se usavi la Soluzione 1 (Codice Cloud):</b> digita il tuo <b>Codice Cloud</b> e la tua <b>Password Principale</b>, poi premi <b>Ripristina</b>. In 1 secondo riavrai tutte le tue password e il Cloud Sync resterà già collegato!</li>
-        <li><b>Passo 3 (alternativo) — Se usavi la Soluzione 2 o 3 (File su Google Drive / WhatsApp):</b> tocca il pulsante <b>"📁 Oppure scegli un file .json da Google Drive / Telefono"</b>, seleziona il file <code>cassaforte-backup.json</code>, inserisci la tua <b>Password Principale</b> e premi <b>Ripristina</b>.</li>
+        <li><b>Passo 3 (alternativo) — Se usavi la Soluzione 2 o 3 (File su Google Drive / WhatsApp):</b> tocca il pulsante <b>"📁 Oppure scegli un file .json da Google Drive / Telefono"</b>, seleziona il file di backup (<code>scudopass-backup.json</code>), inserisci la tua <b>Password Principale</b> e premi <b>Ripristina</b>.</li>
       </ul>
       <div class="ex-mock" aria-label="Esempio visivo Ripristino su telefono nuovo">
         <div class="ex-mock-t">🖼️ Esempio visivo — Schermata di Ripristino immediato</div>
         <div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px">
-          <div style="font-weight:700;margin-bottom:6px">☁️ Ripristina Cassaforte</div>
+          <div style="font-weight:700;margin-bottom:6px">☁️ Ripristina ScudoPass</div>
           <div class="small mute" style="margin-bottom:6px">1) Con Codice Cloud:</div>
           <div style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,monospace;font-size:.8rem;margin-bottom:8px">K7M9-P4X2-R8W3-L5N6</div>
           <div class="small mute" style="margin-bottom:6px">2) Oppure da file salvato su Drive / WhatsApp:</div>
@@ -999,7 +1000,7 @@ li.ln:first-child{border-top:0}
         <li><b>📄 Kit di Emergenza</b>: con il Cloud Sync attivo, in <b>Opzioni</b> tocca <b>Kit di Emergenza (QR)</b> e stampa il foglio con il Codice Cloud e le istruzioni per il recupero; la password principale la scrivi tu a penna. Conserva il foglio sotto chiave.</li>
         <li><b>✨ Riconoscimento automatico</b>: scrivendo il nome di un servizio conosciuto (Amazon, Netflix, Intesa, Poste, SPID, Enel, Trenitalia…) l'app sceglie da sola la categoria e compila l'indirizzo del sito. Puoi sempre cambiarli a mano.</li>
         <li><b>👆 Sblocco con impronta o viso</b>: in <b>Opzioni → Sblocco con impronta o viso</b> scrivi la password principale e tocca <b>Attiva</b>, poi conferma con l'impronta o il viso. Da quel momento nella schermata iniziale basta toccare <b>Sblocca con impronta o viso</b>. La password principale resta sempre valida; se la cambi, l'impronta si disattiva e va riattivata. Vale solo per il dispositivo su cui la attivi.</li>
-        <li><b>🎵 Musica di sottofondo</b>: parte da sola quando apri la Cassaforte. Il pulsante con la nota in alto la spegne o la riaccende (l'app ricorda la scelta). In <b>Opzioni → Aspetto</b> scegli lo stile: ✨ Ambient, 🎹 Lounge jazz, 🛸 Cyber o 🎸 Chitarra, oppure un suono della natura: 🌧️ Pioggia, 🌊 Onde del mare, 🐦 Uccellini o 🌲 Foresta. La musica è composta dall'app mentre suona: è originale e funziona anche senza internet. Si ferma da sola quando la cassaforte si blocca o passi a un'altra app.</li>
+        <li><b>🎵 Musica di sottofondo</b>: parte da sola quando apri ScudoPass. Il pulsante con la nota in alto la spegne o la riaccende (l'app ricorda la scelta). In <b>Opzioni → Aspetto</b> scegli lo stile: ✨ Ambient, 🎹 Lounge jazz, 🛸 Cyber o 🎸 Chitarra, oppure un suono della natura: 🌧️ Pioggia, 🌊 Onde del mare, 🐦 Uccellini o 🌲 Foresta. La musica è composta dall'app mentre suona: è originale e funziona anche senza internet. Si ferma da sola quando la cassaforte si blocca o passi a un'altra app.</li>
         <li><b>🎧 La mia musica</b>: in <b>Opzioni → Aspetto → La mia musica</b> tocca <b>➕ Aggiungi canzoni dal telefono</b> e scegli fino a <b>5 canzoni</b> (MP3 o altri file audio, max 25 MB l'una). Suonano in fila e poi ricominciano; con ▶ scegli quale ascoltare, con ✕ la togli. Le canzoni restano solo su quel telefono (non vanno nel backup né sul Cloud). Su iPhone si scelgono dall'app <b>File</b>: i brani di Apple Music e Spotify sono protetti e non si possono usare.</li>
         <li><b>🎨 Colore della cassaforte</b>: in <b>Opzioni → Aspetto</b> scegli tra Oro, Smeraldo, Rubino, Zaffiro e Ametista.</li>
         <li><b>📋 Schede o Elenco</b>: il pulsante accanto a <b>+ Aggiungi</b> cambia la vista. A <b>schede</b> vedi tutto di ogni account; a <b>elenco</b> vedi una riga compatta per account con i pulsanti rapidi per copiare utente e password e per modificare, e toccando l'<b>icona</b> (o il nome) apri subito la scheda completa con note, foto, <b>Mostra</b> e <b>Sito</b> (tocca di nuovo l'icona o ▲ per richiuderla). L'app ricorda la tua scelta.</li>
@@ -1026,10 +1027,10 @@ li.ln:first-child{border-top:0}
 
     <div class="guide-sec">
       <h4>👆 7. Sblocco con impronta o viso</h4>
-      <p>Apri la Cassaforte con l'impronta digitale o il viso, senza scrivere la password principale.</p>
+      <p>Apri ScudoPass con l'impronta digitale o il viso, senza scrivere la password principale.</p>
       <p><b>Per attivarlo (una volta sola):</b></p>
       <ol style="margin:6px 0;padding-left:20px;font-size:.88rem;line-height:1.5">
-        <li>Apri la Cassaforte con la password principale.</li>
+        <li>Apri ScudoPass con la password principale.</li>
         <li>Tocca <b>Opzioni</b> (l'ingranaggio in alto).</li>
         <li>Scorri fino a <b>Sblocco con impronta o viso</b>.</li>
         <li>Scrivi la tua <b>password principale</b> nella casella.</li>
@@ -1046,7 +1047,7 @@ li.ln:first-child{border-top:0}
         </ul>
       </div>
       <ul>
-        <li><b>“Non disponibile su questo dispositivo”</b>: sul telefono manca un blocco schermo con impronta, viso o PIN. Impostalo nelle impostazioni del telefono, poi riapri la Cassaforte.</li>
+        <li><b>“Non disponibile su questo dispositivo”</b>: sul telefono manca un blocco schermo con impronta, viso o PIN. Impostalo nelle impostazioni del telefono, poi riapri ScudoPass.</li>
         <li>Vale <b>solo per il dispositivo</b> su cui lo attivi: su ogni altro telefono o PC va attivato di nuovo.</li>
         <li>La <b>password principale funziona sempre</b>. Se la cambi, l'impronta si disattiva da sola: riattivala in Opzioni.</li>
         <li>Per toglierlo: <b>Opzioni → Disattiva sblocco con impronta</b>.</li>
@@ -1139,7 +1140,7 @@ li.ln:first-child{border-top:0}
       <li>Se usavi la stessa password su altri siti, cambiala anche lì.</li>
       <li>Dove puoi, attiva la verifica in due passaggi (🔢 Codice 2FA).</li>
     </ol>
-    <p class="small mute" style="margin:0 0 14px">Da quale sito è stata rubata non si può sapere: per proteggerti, la Cassaforte invia solo 5 caratteri dell'“impronta” della password, mai la password. Per sapere quali siti hanno perso i dati della tua email, apri <b>haveibeenpwned.com</b> e cerca la tua email.</p>
+    <p class="small mute" style="margin:0 0 14px">Da quale sito è stata rubata non si può sapere: per proteggerti, ScudoPass invia solo 5 caratteri dell'“impronta” della password, mai la password. Per sapere quali siti hanno perso i dati della tua email, apri <b>haveibeenpwned.com</b> e cerca la tua email.</p>
     <div class="row" style="gap:10px">
       <button type="button" class="btn grow" id="pwnClose">Chiudi</button>
       <button type="button" class="btn p grow" id="pwnFix">Cambia password ora</button>
@@ -1178,7 +1179,7 @@ li.ln:first-child{border-top:0}
   <div class="feat">
     <div class="feat-head">
       <div class="logo"><img src="icon-192.png" alt=""></div>
-      <h1 id="featT">Tutto quello che sa fare<br>la tua Cassaforte</h1>
+      <h1 id="featT">Tutto quello che sa fare<br>ScudoPass</h1>
       <p class="mute">Versione <span class="appver"></span> · una cassaforte digitale per password, carte, Wi-Fi e segreti, che vive solo sul tuo telefono.</p>
     </div>
 
@@ -1236,10 +1237,10 @@ li.ln:first-child{border-top:0}
     </ul></section>
 
     <section class="feat-g"><h2>💾 Non perdi mai niente</h2><ul>
-      <li><b>☁️ Cloud Sync cifrato</b>: copia automatica a ogni modifica, che nemmeno il server può leggere.</li>
-      <li><b>Ti avvisa in modo chiaro</b> se il Cloud non salva: 📶 manca la connessione, ⏳ limite del giorno raggiunto o 📦 Cloud pieno, e ti mostra quanto spazio stai usando.</li>
-      <li><b>Telefono nuovo o rotto?</b> Ripristini tutto con il Codice Cloud o dal file di backup.</li>
-      <li><b>Backup in un tocco</b> su Drive, WhatsApp o email, e auto-salvataggio su file dal PC.</li>
+      <li><b>Backup gratuito in un tocco</b> su Drive, WhatsApp o email, e auto-salvataggio su file dal PC.</li>
+      <li><b>☁️ Cloud Sync PRO cifrato</b>: copia automatica sul Cloud a ogni modifica (attivabile con Codice Cloud PRO), che nemmeno il server può leggere.</li>
+      <li><b>Ti avvisa in modo chiaro</b> se il Cloud non salva: 📶 manca la connessione, ⏳ limite del giorno raggiunto, 🚫 codice scaduto o 📦 Cloud pieno, e ti mostra quanto spazio stai usando.</li>
+      <li><b>Telefono nuovo o rotto?</b> Ripristini tutto dal file di backup gratuito o con il tuo Codice Cloud PRO.</li>
       <li><b>Importa le password</b> da Chrome, Edge, Firefox, Safari e Bitwarden (file CSV).</li>
       <li><b>🖨️ Archivio cartaceo</b> da stampare come copia d'emergenza.</li>
       <li><b>📄 Kit di Emergenza</b>: un foglio con il QR del Codice Cloud e i 3 passi per recuperare tutto su un telefono nuovo.</li>
@@ -1249,10 +1250,10 @@ li.ln:first-child{border-top:0}
     <section class="feat-g"><h2>🎨 Bella da vedere</h2><ul>
       <li><b>🌙 Tema giorno / notte</b> con un tocco (o automatico).</li>
       <li><b>5 colori a scelta</b>: 🥇 Oro, 💚 Smeraldo, ❤️ Rubino, 💙 Zaffiro, 💜 Ametista.</li>
-      <li><b>Riflesso di luce</b> che attraversa la scritta "Cassaforte" e <b>anello di luce</b> che gira intorno allo scudo cambiando colore.</li>
+      <li><b>Riflesso di luce</b> che attraversa la scritta "ScudoPass" e <b>anello di luce</b> che gira intorno allo scudo cambiando colore.</li>
       <li><b>Animazione della cassaforte che si apre</b> quando la sblocchi, schede che compaiono morbide.</li>
       <li><b>🎵 Musica di sottofondo originale</b>: ✨ Ambient, 🎹 Lounge jazz, 🛸 Cyber e 🎸 Chitarra, composta dall'app mentre suona; si spegne con un tocco.</li>
-      <li><b>🎧 La tua musica</b>: scegli fino a 5 canzoni dal telefono e ascoltale mentre usi la Cassaforte.</li>
+      <li><b>🎧 La tua musica</b>: scegli fino a 5 canzoni dal telefono e ascoltale mentre usi ScudoPass.</li>
       <li><b>🍃 Suoni della natura</b>: 🌧️ Pioggia, 🌊 Onde del mare, 🐦 Uccellini e 🌲 Foresta, per rilassarti mentre usi l'app.</li>
     </ul></section>
 

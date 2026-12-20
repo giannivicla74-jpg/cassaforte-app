@@ -8,8 +8,12 @@ const totpNow=new Map(); // codici 2FA del momento (id → codice), per copiarli
 let trash=[], trashK=null, trashDirty=false; // Cestino (in chiaro solo a cassaforte aperta); trashK = chiave con cui è salvato
 let extUntil=0;        // finestra in cui la pagina può andare in background (condivisione, selettore file) senza bloccarsi
 /* Versione dell'app: a ogni modifica pubblicata aumenta il numero e aggiungi una voce in CHANGELOG */
-const APP_VERSION='1.18.7';
+const APP_VERSION='1.19.0';
 const CHANGELOG=[
+  ['1.19.0',[
+    '🛡️ L’app ora si chiama ScudoPass: nuovo nome professionale, stessa sicurezza sul tuo dispositivo e compatibilità totale con password, impronta e backup già salvati',
+    '☁️ Cloud Sync PRO: tutte le funzioni sul dispositivo e il backup su file / WhatsApp / Drive restano gratuiti; il backup automatico sul Cloud ora si attiva con Codice Cloud PRO (i codici già attivi continuano a funzionare)'
+  ]],
   ['1.18.7',[
     '📋 Nella vista a elenco, toccando l’icona (o il nome) di una riga si apre la scheda completa con note, foto, Mostra e Sito; toccando di nuovo l’icona o la freccia ▲ si richiude'
   ]],
@@ -713,7 +717,7 @@ function render(){
         <button class="btn s" data-a="ad">+ Altro account</button>
         ${href?`<a class="btn s" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${IC.link}Sito</a>`:''}
       </div>`:''}
-    </li>`}).join(''):`<li class="empty mute"><div class="mark" style="width:56px;height:56px;border-radius:18px"><img src="icon-192.png" alt="Cassaforte"></div>${items.length?'Nessun account corrisponde.':'Non hai ancora salvato nulla.<br>Premi <b>+ Aggiungi</b> per inserire il primo account.'}</li>`;
+    </li>`}).join(''):`<li class="empty mute"><div class="mark" style="width:56px;height:56px;border-radius:18px"><img src="icon-192.png" alt="ScudoPass"></div>${items.length?'Nessun account corrisponde.':'Non hai ancora salvato nulla.<br>Premi <b>+ Aggiungi</b> per inserire il primo account.'}</li>`;
 }
 $('#q').addEventListener('input',render);
 
@@ -1207,7 +1211,7 @@ $('#trEmpty').onclick=async()=>{
 function markBackup(){localStorage.setItem('lastBackup',Date.now());localStorage.removeItem('bkSnooze');updBackup();updBkInfo()}
 async function exportBackup(forceDownload=false){
   const v=localStorage.getItem('vault'); if(!v)return;
-  const filename='cassaforte-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const filename='scudopass-backup-'+new Date().toISOString().slice(0,10)+'.json';
   const blob=new Blob([v],{type:'application/json'});
   if(!forceDownload&&navigator.canShare){
     try{
@@ -1216,8 +1220,8 @@ async function exportBackup(forceDownload=false){
         allowExternal(); // il foglio di condivisione manda la pagina in background: non bloccare
         try{
           await navigator.share({
-            title:'Backup Cassaforte Password',
-            text:'Backup cifrato della Cassaforte (salvalo su Drive/iCloud o inviatelo via WhatsApp/Email).',
+            title:'Backup ScudoPass',
+            text:'Backup cifrato di ScudoPass (salvalo su Drive/iCloud o inviatelo via WhatsApp/Email).',
             files:[file]
           });
         }finally{extUntil=0}
@@ -1366,14 +1370,14 @@ function updBackup(){
     $('#bk').classList.toggle('hide',!due);
     $('#bk').classList.add('warn');
     $('#bkHead').textContent='Non hai ancora fatto un backup';
-    $('#bkTxt').textContent='Le tue password sono salvate solo in questo browser. Attiva il Cloud Sync in Opzioni o inviati una copia cifrata (Drive, WhatsApp, email): se il telefono si rompe senza backup le perdi.';
+    $('#bkTxt').textContent='Le tue password sono salvate solo in questo browser. Inviati subito una copia cifrata gratuita (Drive, WhatsApp, email) oppure attiva il Cloud Sync PRO in Opzioni: se il telefono si rompe senza backup le perdi.';
     return;
   }
   if(items.length>0&&chg>last&&now>snooze){
     $('#bk').classList.remove('hide');
     $('#bk').classList.add('warn');
     $('#bkHead').textContent='Hai modifiche non salvate nel backup';
-    $('#bkTxt').textContent='Hai aggiunto o modificato degli account dopo l’ultimo backup. Salva subito una copia su Drive/WhatsApp o attiva il Cloud Sync in Opzioni.';
+    $('#bkTxt').textContent='Hai aggiunto o modificato degli account dopo l’ultimo backup. Salva subito una copia gratuita su Drive/WhatsApp o attiva il Cloud Sync PRO in Opzioni.';
     return;
   }
   const due=items.length>0&&(now-last>14*DAY)&&(now>snooze);
@@ -1452,7 +1456,7 @@ if(!window.showSaveFilePicker){
     allowExternal();
     try{
       const h=await window.showSaveFilePicker({
-        suggestedName:'cassaforte-sync.json',
+        suggestedName:'scudopass-sync.json',
         types:[{description:'File JSON cifrato',accept:{'application/json':['.json']}}]
       });
       syncHandle=h; pendingHandle=null;
@@ -1479,29 +1483,38 @@ if(!window.showSaveFilePicker){
   };
 }
 
-/* Cloud Sync Cifrato Zero-Knowledge (Firebase Firestore REST API) */
+/* Cloud Sync Cifrato PRO Zero-Knowledge (Firebase Firestore REST API, solo cassette pre-autorizzate) */
 const CLOUD_URL='https://firestore.googleapis.com/v1/projects/gestionale-flotta-d6448/databases/(default)/documents/cassaforte_vaults/';
 const getCloudCode=()=>localStorage.getItem('cloudCode')||'';
+const getCloudExp=()=>+(localStorage.getItem('cloudExp')||0);
+function setCloudMeta(exp,blocked){
+  try{
+    exp>0?localStorage.setItem('cloudExp',String(exp)):localStorage.removeItem('cloudExp');
+    blocked?localStorage.setItem('cloudBlocked','1'):localStorage.removeItem('cloudBlocked');
+  }catch{}
+}
 function updCloudUI(){
   const code=getCloudCode(), active=!!code;
   $('#cloudCodeWrap').classList.toggle('hide',!active);
   $('#cloudCodeTxt').textContent=code;
-  $('#bCloudEnable').classList.toggle('hide',active);
-  $('#bCloudLink').textContent=active?'Cambia Codice Cloud':'Ho già un Codice Cloud';
+  $('#bCloudLink').textContent=active?'Cambia Codice Cloud':'🔑 Attiva con Codice Cloud';
+  $('#bCloudLink').classList.toggle('p',!active);
+  $('#bCloudReq').classList.toggle('hide',active);
   $('#bCloudPull').classList.toggle('hide',!active);
   $('#bCloudKit').classList.toggle('hide',!active);
   $('#bCloudDisable').classList.toggle('hide',!active);
   const err=active?cloudErrGet():null;
   if(!active){
-    $('#cloudInfo').textContent='Salva automaticamente una copia cifrata sul Cloud a ogni modifica. Nemmeno il server può leggerla senza la tua Password Principale.';
+    $('#cloudInfo').innerHTML='Salva in automatico una copia cifrata sul Cloud a ogni modifica (<i>Zero-Knowledge</i>: nemmeno il server può leggerla). L’uso sul dispositivo e il backup manuale su file / WhatsApp / Drive sono sempre gratuiti; il Cloud Sync automatico si attiva con un <b>Codice Cloud PRO</b>.';
   }else if(err&&CLOUD_ERR[err.k]){
     const [title,txt]=CLOUD_ERR[err.k];
     $('#cloudInfo').innerHTML=`<span class="badge-no">${esc(title)}</span> ${esc(txt)}${err.c?` <span class="mute">(codice ${esc(err.c)})</span>`:''}`;
   }else{
-    const t=+localStorage.getItem('lastCloudSync');
+    const t=+localStorage.getItem('lastCloudSync'), exp=getCloudExp();
     const when=t?new Date(t).toLocaleString('it-IT',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'attivo';
+    const expTxt=exp>0?` · Valido fino al <b>${new Date(exp).toLocaleDateString('it-IT')}</b>`:'';
     const used=Math.round(100*(localStorage.getItem('vault')||'').length/CLOUD_MAX);
-    $('#cloudInfo').innerHTML=`<span class="badge-ok">Cloud Sync attivo</span> (${esc(when)}): ogni modifica viene salvata cifrata sul Cloud.`
+    $('#cloudInfo').innerHTML=`<span class="badge-ok">Cloud Sync PRO attivo</span> (${esc(when)})${expTxt}: ogni modifica viene salvata cifrata sul Cloud.`
       +(used>=80?` <span class="badge-no">Spazio usato: ${used}%.</span> Quando arriva al 100% il backup online si ferma: tieni anche un backup su file.`:used>=50?` Spazio usato: ${used}%.`:'');
   }
 }
@@ -1509,9 +1522,9 @@ function updCloudUI(){
 const CLOUD_MAX=1000000; // limite del documento nel database (circa 1 MB)
 const CLOUD_ERR={
   net:['📶 Nessuna connessione:','il salvataggio sul Cloud non è riuscito per segnale assente o troppo debole. Riproverà da solo alla prossima modifica. I dati sul telefono sono al sicuro.'],
-  quota:['⏳ Limite giornaliero del Cloud raggiunto:','oggi il servizio gratuito ha esaurito i salvataggi disponibili. Riprende da solo domani mattina. I dati sul telefono sono al sicuro; se hai fatto modifiche importanti, fai anche un backup su file.'],
+  quota:['⏳ Limite giornaliero del Cloud raggiunto:','oggi il servizio ha esaurito i salvataggi disponibili. Riprende da solo domani mattina. I dati sul telefono sono al sicuro; se hai fatto modifiche importanti, fai anche un backup su file.'],
   full:['📦 Cloud pieno:','la cassaforte è diventata troppo grande per il backup online (circa 1 MB). Usa il backup su file (Invia / Condividi o Scarica JSON) per non perdere le modifiche.'],
-  denied:['🚫 Salvataggio rifiutato dal Cloud:','il server non ha accettato la copia. Riprova più tardi; se continua, fai un backup su file e chiedi assistenza.'],
+  denied:['🚫 Codice Cloud non attivo o scaduto:','il server non ha accettato il salvataggio automatico. I dati sul telefono sono al sicuro; verifica o rinnova il tuo Codice Cloud PRO, oppure fai un backup gratuito su file.'],
   other:['⚠️ Cloud non disponibile:','il server non ha risposto correttamente. Riproverà da solo alla prossima modifica.']
 };
 const cloudErrGet=()=>{try{return JSON.parse(localStorage.getItem('cloudErr'))}catch{return null}};
@@ -1519,26 +1532,64 @@ function cloudErrSet(k,c){
   const prev=cloudErrGet()?.k;
   try{k?localStorage.setItem('cloudErr',JSON.stringify({k,c:c||'',at:Date.now()})):localStorage.removeItem('cloudErr')}catch{}
   // avviso a comparsa solo per i problemi seri e solo la prima volta (il segnale debole non deve dare fastidio)
-  if(k&&k!==prev&&(k==='quota'||k==='full'))toast(k==='quota'?'Limite Cloud di oggi raggiunto: riprende domani':'Cloud pieno: fai un backup su file');
+  if(k&&k!==prev&&(k==='quota'||k==='full'||k==='denied'))toast(k==='quota'?'Limite Cloud di oggi raggiunto: riprende domani':k==='full'?'Cloud pieno: fai un backup su file':'Codice Cloud non attivo o scaduto');
 }
 /* Capisce dalla risposta del server che tipo di problema c'è */
 async function cloudErrKind(res){
   let msg='';try{msg=JSON.stringify(await res.json())}catch{}
   if(res.status===429||/RESOURCE_EXHAUSTED|quota/i.test(msg))return 'quota';
   if(/exceeds the maximum|too large|maximum allowed size|longer than/i.test(msg))return 'full';
-  if(res.status===403||res.status===401)return 'denied';
+  if(res.status===404||res.status===403||res.status===401)return 'denied';
   if(res.status===400&&/size|bytes/i.test(msg))return 'full';
   return 'other';
+}
+/* Controlla una cassetta sul Cloud: rifiuta i codici inesistenti, sospesi o scaduti e distingue le cassette nuove vuote */
+async function cloudInspect(code){
+  const docId=await cloudDocId(code);
+  let res;
+  try{res=await fetch(CLOUD_URL+docId,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined})}
+  catch{throw new Error('Connessione al Cloud non riuscita o troppo lenta: riprova con un segnale migliore.')}
+  if(res.status===404)throw new Error('Codice Cloud non valido o non attivato. Richiedi un Codice Cloud PRO per usare il backup automatico.');
+  if(!res.ok)throw new Error('Errore di connessione al Cloud ('+res.status+').');
+  const doc=await res.json(), f=doc?.fields||{};
+  if(f.active&&f.active.booleanValue===false)throw new Error('Questo Codice Cloud è sospeso. Contatta l’assistenza per riattivarlo.');
+  const exp=+(f.expiresAt?.integerValue||0);
+  if(exp>0&&Date.now()>exp)throw new Error('Questo Codice Cloud è scaduto il '+new Date(exp).toLocaleDateString('it-IT')+'. Contatta l’assistenza per rinnovarlo.');
+  const vStr=f.vault?.stringValue??'';
+  if(!vStr)return {empty:true,v:null,vStr:'',exp};
+  let v;
+  try{
+    v=JSON.parse(vStr);
+    if(!(v&&typeof v.salt==='string'&&typeof v.iv==='string'&&typeof v.data==='string'))throw 0;
+    unb64(v.salt);unb64(v.iv);unb64(v.data);
+  }catch{throw new Error('Formato Cloud non valido.')}
+  return {empty:false,v,vStr,exp};
+}
+async function cloudRead(code){
+  const info=await cloudInspect(code);
+  if(info.empty)throw new Error('Questo Codice Cloud è attivo ma è ancora vuoto: crea o sblocca prima la tua cassaforte, poi attivalo da Opzioni → Cloud Sync PRO.');
+  return info;
 }
 async function cloudWrite(vStr){
   const code=getCloudCode();
   if(!code||!vStr)return false;
   // troppo grande: inutile provare, il server la rifiuterebbe
   if(vStr.length>=CLOUD_MAX){cloudErrSet('full');updCloudUI();return false}
+  // se risultava scaduto o sospeso, ricontrolla sul server (così un rinnovo fatto da remoto riparte da solo)
+  const knownExp=getCloudExp();
+  if(localStorage.getItem('cloudBlocked')==='1'||(knownExp>0&&Date.now()>knownExp)){
+    try{const info=await cloudInspect(code);setCloudMeta(info.exp,false)}
+    catch(e){
+      const net=/Connessione al Cloud/i.test(e?.message||'');
+      if(!net)setCloudMeta(knownExp,true);
+      cloudErrSet(net?'net':'denied');updCloudUI();return false;
+    }
+  }
   let res;
   try{
     const docId=await cloudDocId(code);
-    res=await fetch(CLOUD_URL+docId,{
+    // currentDocument.exists=true impedisce di creare cassette non autorizzate; updateMask preserva active ed expiresAt
+    res=await fetch(CLOUD_URL+docId+'?updateMask.fieldPaths=vault&updateMask.fieldPaths=updatedAt&currentDocument.exists=true',{
       method:'PATCH',
       signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined,
       headers:{'Content-Type':'application/json'},
@@ -1552,45 +1603,27 @@ async function cloudWrite(vStr){
   if(!res.ok){
     const k=await cloudErrKind(res);
     console.warn('Cloud sync: errore',res.status,k);
+    if(k==='denied')setCloudMeta(getCloudExp(),true);
     cloudErrSet(k,res.status);updCloudUI();return false;
   }
+  const doc=await res.json().catch(()=>null), f=doc?.fields||{};
+  const exp=+(f.expiresAt?.integerValue||0);
+  if((f.active&&f.active.booleanValue===false)||(exp>0&&Date.now()>exp)){
+    setCloudMeta(exp,true);cloudErrSet('denied');updCloudUI();return false;
+  }
+  setCloudMeta(exp,false);
   localStorage.setItem('lastCloudSync',Date.now());
   cloudErrSet(null);
   markBackup();
   updCloudUI();
   return true;
 }
-async function cloudRead(code){
-  const docId=await cloudDocId(code);
-  let res;
-  try{res=await fetch(CLOUD_URL+docId,{signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined})}
-  catch{throw new Error('Connessione al Cloud non riuscita o troppo lenta: riprova con un segnale migliore.')}
-  if(res.status===404)throw new Error('Nessun backup trovato per questo Codice Cloud.');
-  if(!res.ok)throw new Error('Errore di connessione al Cloud ('+res.status+').');
-  const doc=await res.json();
-  const vStr=doc?.fields?.vault?.stringValue;
-  if(!vStr)throw new Error('Dati Cloud non validi.');
-  const v=JSON.parse(vStr);
-  if(!(v&&typeof v.salt==='string'&&typeof v.iv==='string'&&typeof v.data==='string'))throw new Error('Formato Cloud non valido.');
-  unb64(v.salt);unb64(v.iv);unb64(v.data);
-  return {v, vStr};
-}
-$('#bCloudEnable').onclick=async()=>{
-  const vStr=localStorage.getItem('vault'); if(!vStr)return;
-  const code=generateCloudCode();
-  localStorage.setItem('cloudCode',code);
-  updCloudUI();
-  const btn=$('#bCloudEnable'); btn.disabled=true;
-  try{
-    if(await cloudWrite(vStr))toast('Cloud Sync attivato! Annota il tuo Codice Cloud');
-    else toast('Codice creato, ma connessione al Cloud non riuscita');
-  }finally{btn.disabled=false}
-};
+$('#bCloudReq').addEventListener('click',()=>allowExternal());
 $('#bCopyCloud').onclick=()=>{const c=getCloudCode();if(c)copy(c,'Codice Cloud copiato')};
 $('#bCloudDisable').onclick=()=>{
   if(!confirm('Disattivare il Cloud Sync automatico su questo dispositivo?'))return;
-  localStorage.removeItem('cloudCode'); localStorage.removeItem('cloudErr');
-  updCloudUI();
+  localStorage.removeItem('cloudCode'); localStorage.removeItem('cloudErr'); setCloudMeta(0,false);
+  updCloudUI(); updStatsUI();
   toast('Cloud Sync disattivato');
 };
 /* Kit di Emergenza stampabile con QR Code del Codice Cloud (la Password Principale si scrive a penna) */
@@ -1602,9 +1635,10 @@ $('#bCloudKit').onclick=()=>{
     try{const q=qrcode(0,'M');q.addData(code);q.make();qrSvg=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch{}
   }
   const when=new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+  const siteUrl=/^https?:/i.test(location.origin)?location.origin:'https://cassaforte.gccodelab.it';
   $('#printSheet').innerHTML=`<section class="kit-box">
-    <h2 style="margin:0 0 4px;font-size:22px">🛡️ Cassaforte · Kit di Emergenza</h2>
-    <div style="color:#555;font-size:12px">Generato il ${esc(when)} · Indirizzo app: <b>https://cassaforte.gccodelab.it</b></div>
+    <h2 style="margin:0 0 4px;font-size:22px">🛡️ ScudoPass · Kit di Emergenza</h2>
+    <div style="color:#555;font-size:12px">Generato il ${esc(when)} · Indirizzo app: <b>${esc(siteUrl)}</b></div>
     <p style="border:1.5px solid #b3261e;color:#b3261e;font-weight:700;font-size:12px;padding:8px 10px;border-radius:6px;margin:14px 0">DOCUMENTO RISERVATO: conserva questo foglio in un luogo sicuro e chiuso a chiave (es. cassaforte o cassetto). Serve per recuperare tutti gli account se il telefono si rompe o viene smarrito.</p>
     <div class="kit-grid">
       ${qrSvg?`<div class="kit-qr">${qrSvg}</div>`:''}
@@ -1620,11 +1654,11 @@ $('#bCloudKit').onclick=()=>{
     </div>
     <h3 style="margin:16px 0 6px;font-size:15px">Come recuperare tutto su un telefono o PC nuovo (3 passi):</h3>
     <ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6">
-      <li>Apri <b>https://cassaforte.gccodelab.it</b> dal browser.</li>
+      <li>Apri <b>${esc(siteUrl)}</b> dal browser.</li>
       <li>Nella schermata iniziale tocca <b>"☁️ Telefono nuovo o rotto? Ripristina da Cloud / Backup"</b>.</li>
       <li>Inserisci il <b>Codice Cloud</b> qui sopra (o inquadra il QR) e la <b>Password Principale</b> scritta a penna, poi premi <b>Ripristina</b>.</li>
     </ol>
-    <div style="margin-top:18px;color:#666;font-size:11px;border-top:1px solid #ccc;padding-top:6px">Cassaforte v${esc(APP_VERSION)} · GC CodeLab · Giovanni Cavallo</div>
+    <div style="margin-top:18px;color:#666;font-size:11px;border-top:1px solid #ccc;padding-top:6px">ScudoPass v${esc(APP_VERSION)} · GC CodeLab · Giovanni Cavallo</div>
   </section>`;
   allowExternal(10*60*1000);
   window.print();
@@ -1643,24 +1677,38 @@ $('#bCloudPull').onclick=async()=>{
     toast(e.message||'Impossibile scaricare dal Cloud');
   }finally{btn.disabled=false}
 };
-let cloudDlgFromLock=false, pendingLockFile=null;
+let cloudDlgFromLock=false, pendingLockFile=null, cloudWaitPw=false;
 function openCloudDialog(fromLock){
   cloudDlgFromLock=!!fromLock;
   pendingLockFile=null;
+  cloudWaitPw=false;
   $('#cloudForm').reset();
   $('#cErr').textContent='';
+  $('#cErr').style.color='var(--bad)';
   $('#cCode').required=true;
   $('#cCode').disabled=false;
   $('#cCode').value=fromLock?'':getCloudCode();
-  $('#cPw').required=true;
+  $('#cPwWrap').classList.toggle('hide',!fromLock);
+  $('#cPw').required=!!fromLock;
   $('#cFileAlt').classList.toggle('hide',!fromLock);
-  $('#cloudDlgT').textContent=fromLock?'☁️ Ripristina Cassaforte':'☁️ Collega Codice Cloud';
+  $('#cOk').textContent=fromLock?'Ripristina':'Attiva Cloud';
+  $('#cloudDlgT').textContent=fromLock?'☁️ Ripristina ScudoPass':(getCloudCode()?'☁️ Cambia Codice Cloud':'☁️ Attiva Cloud Sync PRO');
   $('#cloudDlgMsg').textContent=fromLock
-    ?'Hai cambiato o rotto il telefono? Inserisci il tuo Codice Cloud (oppure scegli il file .json da Google Drive) e la tua Password Principale.'
-    :'Inserisci un Codice Cloud già esistente su un altro dispositivo per scaricare e sincronizzare gli account.';
+    ?'Hai cambiato o rotto il telefono? Inserisci il tuo Codice Cloud (oppure scegli il file .json gratuito da Google Drive) e la tua Password Principale.'
+    :'Inserisci il Codice Cloud PRO ricevuto per attivare il backup automatico cifrato (oppure per collegare un altro dispositivo).';
   if($('#dlgSet').open)$('#dlgSet').close();
   $('#dlgCloud').showModal();
 }
+$('#cCode').addEventListener('input',()=>{
+  if(!cloudDlgFromLock&&cloudWaitPw){
+    cloudWaitPw=false;
+    $('#cPwWrap').classList.add('hide');
+    $('#cPw').required=false;
+    $('#cPw').value='';
+    $('#cOk').textContent='Attiva Cloud';
+    $('#cErr').textContent='';
+  }
+});
 $('#bRestoreLock').onclick=()=>openCloudDialog(true);
 $('#bCloudLink').onclick=()=>openCloudDialog(false);
 $('#cCancel').onclick=()=>{pendingLockFile=null;$('#dlgCloud').close()};
@@ -1685,9 +1733,9 @@ $('#cloudForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(musicCfg().on)Snd.prime();
   const pw=$('#cPw').value, err=$('#cErr'), btn=$('#cOk');
-  err.textContent=''; btn.disabled=true;
+  err.textContent=''; err.style.color='var(--bad)'; btn.disabled=true;
   try{
-    let v, vStr, cleanCode='';
+    let v, vStr, cleanCode='', exp=0;
     if(pendingLockFile){
       v=pendingLockFile.v; vStr=pendingLockFile.vStr;
     }else{
@@ -1695,8 +1743,37 @@ $('#cloudForm').addEventListener('submit',async e=>{
       const norm=normalizeCloudCode(rawCode);
       if(norm.length<12){err.textContent='Inserisci un Codice Cloud valido (almeno 12 caratteri).';return}
       cleanCode=norm.match(/.{1,4}/g).join('-');
-      try{({v,vStr}=await cloudRead(cleanCode))}
-      catch(ex){err.textContent=ex.message||'Impossibile scaricare dal Cloud.';return}
+      let info;
+      try{info=await cloudInspect(cleanCode)}
+      catch(ex){err.textContent=ex.message||'Impossibile verificare il Codice Cloud.';return}
+      exp=info.exp||0;
+      if(info.empty){
+        if(cloudDlgFromLock||!key){
+          err.textContent='Questo Codice Cloud è attivo ma è ancora vuoto: crea o sblocca prima la tua cassaforte, poi attivalo da Opzioni → Cloud Sync PRO.';
+          return;
+        }
+        const curVault=localStorage.getItem('vault');
+        if(!curVault){err.textContent='Cassaforte non trovata.';return}
+        localStorage.setItem('cloudCode',cleanCode);
+        setCloudMeta(exp,false);
+        localStorage.removeItem('cloudErr');
+        const ok=await cloudWrite(curVault);
+        updCloudUI(); updStatsUI();
+        $('#dlgCloud').close();
+        toast(ok?'☁️ Cloud Sync PRO attivato! Annota il tuo Codice Cloud':'Codice collegato: salvataggio in attesa di rete');
+        return;
+      }
+      if(!cloudDlgFromLock&&key&&!pw){
+        cloudWaitPw=true;
+        $('#cPwWrap').classList.remove('hide');
+        $('#cPw').required=true;
+        $('#cOk').textContent='Collega e unisci';
+        err.style.color='var(--brass)';
+        err.textContent='Backup esistente trovato sul Cloud! Inserisci la Password Principale di quel backup per unirlo a questo dispositivo.';
+        $('#cPw').focus();
+        return;
+      }
+      v=info.v; vStr=info.vStr;
     }
     let decRes;
     try{decRes=await decryptVault(pw,v)}
@@ -1705,7 +1782,7 @@ $('#cloudForm').addEventListener('submit',async e=>{
       const cur=localStorage.getItem('vault');
       if(cur&&cur!==vStr&&!confirm('Su questo dispositivo c’è già una cassaforte. Sostituirla con quella del backup? Gli account presenti solo qui andranno persi.'))return;
       localStorage.setItem('vault',vStr);
-      if(cleanCode){localStorage.setItem('cloudCode',cleanCode);localStorage.setItem('lastCloudSync',Date.now());localStorage.removeItem('cloudErr')}
+      if(cleanCode){localStorage.setItem('cloudCode',cleanCode);setCloudMeta(exp,false);localStorage.setItem('lastCloudSync',Date.now());localStorage.removeItem('cloudErr')}
       markBackup();
       salt=decRes.salt; key=decRes.key; iter=decRes.iter; items=decRes.items; trash=[]; trashK=null; loadTrash();
       $('#dlgCloud').close();
@@ -1714,7 +1791,7 @@ $('#cloudForm').addEventListener('submit',async e=>{
       upgradeKdf(pw);
       toast(`Cassaforte ripristinata: ${items.length} account`);
     }else{
-      if(cleanCode){localStorage.setItem('cloudCode',cleanCode);localStorage.setItem('lastCloudSync',Date.now());localStorage.removeItem('cloudErr')}
+      if(cleanCode){localStorage.setItem('cloudCode',cleanCode);setCloudMeta(exp,false);localStorage.setItem('lastCloudSync',Date.now());localStorage.removeItem('cloudErr')}
       let added=0, same=0;
       const ok=await commit(()=>{
         const res=mergeItems(items,decRes.items);
@@ -1754,8 +1831,8 @@ async function bioAssert(id){
 }
 async function bioEnable(pw){
   const cred=await navigator.credentials.create({publicKey:{
-    rp:{name:'Cassaforte',id:location.hostname},
-    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Cassaforte',displayName:'Cassaforte'},
+    rp:{name:'ScudoPass',id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'ScudoPass',displayName:'ScudoPass'},
     challenge:crypto.getRandomValues(new Uint8Array(32)),
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
     authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
@@ -1782,8 +1859,8 @@ async function updBioUI(){
   $('#bBioOff').classList.toggle('hide',!on);
   $('#bioInfo').innerHTML=on
     ?'<span class="badge-ok">Attivo</span>: nella schermata iniziale tocca “Sblocca con impronta o viso”. La password principale funziona sempre.'
-    :ok?'Apri la Cassaforte con l’impronta digitale o il viso invece di scrivere la password. Funziona solo su questo dispositivo. Su molti Android il telefono propone solo impronta o PIN: è normale.'
-    :'Non disponibile: imposta nel telefono un blocco schermo con impronta, viso o PIN, poi riapri la Cassaforte. Istruzioni complete nella Guida, punto 7.';
+    :ok?'Apri ScudoPass con l’impronta digitale o il viso invece di scrivere la password. Funziona solo su questo dispositivo. Su molti Android il telefono propone solo impronta o PIN: è normale.'
+    :'Non disponibile: imposta nel telefono un blocco schermo con impronta, viso o PIN, poi riapri ScudoPass. Istruzioni complete nella Guida, punto 7.';
 }
 function updBioLock(){$('#bBio').classList.toggle('hide',!(bioGet()&&getVault()))}
 $('#bBio').onclick=async()=>{
@@ -1910,7 +1987,7 @@ function buildPrint(notes){
   const rows=[...items].sort((a,b)=>ord(a.cat)-ord(b.cat)||a.name.localeCompare(b.name,'it',{numeric:true}));
   const when=new Date().toLocaleString('it-IT',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const f=v=>v?esc(v):'<span class="pr-empty">—</span>';
-  let out=`<header class="pr-head"><h2>Cassaforte · Archivio password</h2><div class="pr-meta">Stampato il ${esc(when)} · ${rows.length} schede</div><p class="pr-warn">DOCUMENTO RISERVATO: contiene password in chiaro. Conservalo in un luogo sicuro e distruggi le stampe precedenti.</p></header>`;
+  let out=`<header class="pr-head"><h2>ScudoPass · Archivio password</h2><div class="pr-meta">Stampato il ${esc(when)} · ${rows.length} schede</div><p class="pr-warn">DOCUMENTO RISERVATO: contiene password in chiaro. Conservalo in un luogo sicuro e distruggi le stampe precedenti.</p></header>`;
   let cur=null;
   for(const i of rows){
     if(i.cat!==cur){cur=i.cat;out+=`<h3 class="pr-cat">${esc(cur)}</h3>`}
@@ -1924,7 +2001,7 @@ function buildPrint(notes){
       +(notes&&i.note?`<tr><th>Note</th><td class="pr-note">${esc(i.note)}</td></tr>`:'')
       +'</table></section>';
   }
-  return out+`<div class="pr-foot">Cassaforte v${esc(APP_VERSION)} · Questa stampa sostituisce quelle precedenti.</div>`;
+  return out+`<div class="pr-foot">ScudoPass v${esc(APP_VERSION)} · Questa stampa sostituisce quelle precedenti.</div>`;
 }
 function closePrint(){$('#printArea').innerHTML='';$('#printSheet').innerHTML='';$('#prForm').reset();extUntil=0;if($('#dlgPrint').open)$('#dlgPrint').close()}
 $('#bPrint').onclick=()=>{
@@ -2209,7 +2286,7 @@ function updNews(){
   if(cmpVer(APP_VERSION,seen)<=0){box.classList.add('hide');box.innerHTML='';return}
   if(box.innerHTML)return box.classList.remove('hide');
   const list=CHANGELOG.filter(([v])=>cmpVer(v,seen)>0).flatMap(([,l])=>l).slice(0,8);
-  box.innerHTML=`<div class="nb-h">🎉 Cassaforte aggiornata alla versione ${esc(APP_VERSION)}</div>
+  box.innerHTML=`<div class="nb-h">🎉 ScudoPass aggiornato alla versione ${esc(APP_VERSION)}</div>
     <ul>${list.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
     <div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn s" data-n="all">✨ Tutto quello che sa fare</button><button type="button" class="btn s p" data-n="ok">Ok, ho capito</button></div>`;
   box.classList.remove('hide');

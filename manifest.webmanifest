@@ -1,7 +1,7 @@
 {
-  "name": "Cassaforte Password",
-  "short_name": "Cassaforte",
-  "description": "Salva le tue password in locale, cifrate.",
+  "name": "ScudoPass · Cassaforte Password",
+  "short_name": "ScudoPass",
+  "description": "Custodisce password, carte, documenti e codici 2FA cifrati sul tuo dispositivo.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
