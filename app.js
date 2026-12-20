@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let key=null, salt=null, iter=0, items=[], editId=null, qId=null, shown=new Set(), lockT, clipT, clipAt=0, clipClearPending=false;
+let key=null, salt=null, iter=0, items=[], editId=null, qId=null, shown=new Set(), expanded=new Set(), lockT, clipT, clipAt=0, clipClearPending=false;
 let syncHandle=null, pendingHandle=null, pendingImport=null;
 let sess=0;            // cresce a ogni blocco: invalida le operazioni asincrone iniziate prima
 let saveQ=Promise.resolve(); // serializza i salvataggi
@@ -8,8 +8,11 @@ const totpNow=new Map(); // codici 2FA del momento (id → codice), per copiarli
 let trash=[], trashK=null, trashDirty=false; // Cestino (in chiaro solo a cassaforte aperta); trashK = chiave con cui è salvato
 let extUntil=0;        // finestra in cui la pagina può andare in background (condivisione, selettore file) senza bloccarsi
 /* Versione dell'app: a ogni modifica pubblicata aumenta il numero e aggiungi una voce in CHANGELOG */
-const APP_VERSION='1.18.6';
+const APP_VERSION='1.18.7';
 const CHANGELOG=[
+  ['1.18.7',[
+    '📋 Nella vista a elenco, toccando l’icona (o il nome) di una riga si apre la scheda completa con note, foto, Mostra e Sito; toccando di nuovo l’icona o la freccia ▲ si richiude'
+  ]],
   ['1.18.6',[
     '🎧 La musica (anche le tue canzoni) si spegne subito quando chiudi l’app o la metti in sottofondo, anche se premi play dalla notifica del telefono'
   ]],
@@ -233,7 +236,7 @@ function showLock(){
   $('#lock').classList.remove('hide'); $('#app').classList.add('hide');
 }
 function lock(){
-  sess++; key=null; salt=null; iter=0; items=[]; trash=[]; trashK=null; trashDirty=false; totpNow.clear(); totpCache.clear(); shown.clear(); clearTimeout(lockT); clearTimeout(awayT);
+  sess++; key=null; salt=null; iter=0; items=[]; trash=[]; trashK=null; trashDirty=false; totpNow.clear(); totpCache.clear(); shown.clear(); expanded.clear(); clearTimeout(lockT); clearTimeout(awayT);
   editId=qId=null; pendingImport=null; cat='Tutti'; extUntil=0; hiddenAt=0; keepOpen=false; updKeepUI();
   clearClip(true);
   slotStop?.(); Snd.stop(); updMusicUI();
@@ -374,7 +377,7 @@ $('#bKeep').onclick=()=>{
 
 /* Elenco */
 const ic=p=>`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const IC={user:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),key:ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),eye:ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),eyeoff:ic('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),link:ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),edit:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),copy:ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'),cards:ic('<rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/>'),lines:ic('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>')};
+const IC={user:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),key:ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),eye:ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),eyeoff:ic('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6A16 16 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),link:ic('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),edit:ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),copy:ic('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'),cards:ic('<rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/>'),lines:ic('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'),up:ic('<path d="M18 15l-6-6-6 6"/>')};
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 let cat='Tutti';
 const star=f=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`;
@@ -535,6 +538,7 @@ function updViewUI(){
 $('#bView').onclick=()=>{
   const next=getView()==='list'?'cards':'list';
   try{localStorage.setItem('view',next)}catch{}
+  expanded.clear();
   updViewUI();render();enterAnim();
   toast(next==='list'?'Vista a elenco':'Vista a schede');
 };
@@ -655,10 +659,30 @@ function render(){
   };
   const asList=getView()==='list';
   $('#list').classList.toggle('lines',asList);
-  // Vista a elenco: una riga compatta per account, con i pulsanti rapidi
+  // Vista a elenco: una riga compatta per account, con i pulsanti rapidi; cliccando l'icona (o il nome) si apre la scheda completa
   if(asList&&rows.length){
     $('#list').innerHTML=[...groups.values()].flat().map(x=>{
       const ci=catInfo(x.cat), isPwn=pwnedMap.has(x.id), warn=audit.warnIds.has(x.id), t=typeOf(x), nm=esc(x.name);
+      if(expanded.has(x.id)){
+        const href=t==='login'?safeUrl(x.url||''):'';
+        const head=`${catTag(x.cat)}${warnTags(x)}`;
+        return`
+    <li class="it ln-exp" data-id="${esc(x.id)}" data-ids="${esc(x.id)}">
+      <div class="top">
+        <button type="button" class="av av-btn" data-a="ex" aria-expanded="true" title="Riduci scheda" aria-label="Riduci scheda: ${nm}" style="--h:${ci.h}">${esc(x.name.trim().charAt(0).toUpperCase())}<span class="ae" aria-hidden="true">${t==='login'?ci.e:TYPE_INFO[t].e}</span></button>
+        <div class="meta"><h2>${nm}${head}</h2><div class="u">${esc(subOf(x))}</div></div>
+        <div class="ln-head-a">
+          <button type="button" class="star${x.fav?' on':''}" data-a="fv" aria-label="${x.fav?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}">${star(x.fav)}</button>
+          <button type="button" class="star ln-fold" data-a="ex" aria-expanded="true" title="Riduci scheda" aria-label="Riduci scheda: ${nm}">${IC.up}</button>
+        </div>
+      </div>
+      <div data-id="${esc(x.id)}">${accBody(x)}</div>
+      ${t==='login'?`<div class="acts grp">
+        <button class="btn s" data-a="ad">+ Altro account</button>
+        ${href?`<a class="btn s" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${IC.link}Sito</a>`:''}
+      </div>`:''}
+    </li>`;
+      }
       const ib=(a,title,icon,dis)=>`<button class="btn s ic" data-a="${a}" title="${title}" aria-label="${title}: ${nm}"${dis?' disabled':''}>${icon}</button>`;
       const btns=t==='card'?ib('cn','Copia numero',IC.copy,!digits(x.number))+(x.cvv?ib('cv','Copia CVV',IC.key):'')
         :t==='doc'?(x.cf?ib('bc','Codice a barre CF','🏥'):'')+(x.number?ib('cn','Copia numero',IC.copy):'')
@@ -667,8 +691,8 @@ function render(){
         :ib('cu','Copia utente',IC.user)+ib('cp','Copia password',IC.key,!x.pass)+(x.totp?ib('ct','Copia codice 2FA','🔢'):'');
       return`
     <li class="ln" data-id="${esc(x.id)}" data-ids="${esc(x.id)}">
-      <div class="av sm" style="--h:${ci.h}">${esc(x.name.trim().charAt(0).toUpperCase())}<span class="ae" aria-hidden="true">${t==='login'?ci.e:TYPE_INFO[t].e}</span></div>
-      <div class="ln-t"><div class="ln-n">${x.fav?'<span class="ln-f" aria-label="Preferito">★</span>':''}${nm}${isPwn?' <button type="button" class="tag w pwn-tag" data-a="pw" title="Nota agli hacker: tocca per dettagli">🚨</button>':warn?' <span class="ln-w" title="Password da controllare">⚠️</span>':''}</div><div class="u">${esc(subOf(x))||'<i>senza utente</i>'}</div></div>
+      <button type="button" class="av sm av-btn" data-a="ex" aria-expanded="false" title="Apri scheda" aria-label="Apri scheda: ${nm}" style="--h:${ci.h}">${esc(x.name.trim().charAt(0).toUpperCase())}<span class="ae" aria-hidden="true">${t==='login'?ci.e:TYPE_INFO[t].e}</span></button>
+      <div class="ln-t" data-a="ex"><div class="ln-n">${x.fav?'<span class="ln-f" aria-label="Preferito">★</span>':''}${nm}${isPwn?' <button type="button" class="tag w pwn-tag" data-a="pw" title="Nota agli hacker: tocca per dettagli">🚨</button>':warn?' <span class="ln-w" title="Password da controllare">⚠️</span>':''}</div><div class="u">${esc(subOf(x))||'<i>senza utente</i>'}</div></div>
       <div class="ln-a">${btns}${ib('ed','Modifica',IC.edit)}</div>
     </li>`}).join('');
     return;
@@ -715,9 +739,16 @@ function clearClip(force){
 addEventListener('focus',()=>clearClip());
 
 $('#list').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-a],img[data-a]'); if(!b)return;
+  const b=e.target.closest('button[data-a],img[data-a],[data-a="ex"]'); if(!b)return;
   const li=b.closest('li'), a=b.dataset.a;
   const id=(b.closest('[data-id]')||li).dataset.id, it=items.find(x=>x.id===id); if(!it)return;
+  if(a==='ex'){
+    const kb=e.detail===0;
+    if(expanded.has(id)){expanded.delete(id);shown.delete(id)}else expanded.add(id);
+    render();
+    if(kb)$(`#list li[data-id="${CSS.escape(id)}"] button[data-a="ex"]`)?.focus({preventScroll:true});
+    return;
+  }
   if(a==='ph'){const src=it.photos?.[+b.dataset.idx];if(src)openPhoto(src);return}
   if(a==='fv'||a==='ad'){
     const ids=new Set((li.dataset.ids||id).split(',')), g=items.filter(x=>ids.has(x.id));

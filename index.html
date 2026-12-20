@@ -421,12 +421,21 @@ li.ln:first-child{border-top:0}
 #list.anim li.ln{animation:rise .3s ease both}
 .av.sm{width:36px;height:36px;border-radius:11px;font-size:.95rem}
 .av.sm .ae{width:18px;height:18px;font-size:.65rem;right:-4px;bottom:-4px}
-.ln-t{flex:1;min-width:0}
+.av-btn{border:0;padding:0;font-family:inherit;transition:transform .12s,filter .15s}
+.av-btn:hover{filter:brightness(1.12);transform:scale(1.04)}
+.av-btn:active{transform:scale(.96)}
+.ln-t{flex:1;min-width:0;cursor:pointer}
 .ln-n{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ln-t .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
 .ln-f{color:#e9a820;margin-right:4px}
 .ln-w{font-size:.8rem}
 .ln-a{display:flex;gap:6px;flex:none}
+#list.lines li.it.ln-exp{margin:0;border:0;border-top:1px solid var(--line);border-left:3px solid var(--brass);border-radius:0;box-shadow:none;padding:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--brass) 7%,var(--card)),var(--card))}
+#list.lines li.it.ln-exp:first-child{border-top:0}
+#list.lines li.it.ln-exp .ln-head-a{display:flex;align-items:center;gap:2px;margin-left:auto;flex:none}
+#list.lines li.it.ln-exp .ln-head-a .star{margin-left:0}
+.ln-fold{color:var(--mute)}
+.ln-fold:hover{color:var(--brass)}
 .btn.ic{width:36px;height:36px;padding:0}
 .btn.ic:disabled{opacity:.35;cursor:default}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -993,7 +1002,7 @@ li.ln:first-child{border-top:0}
         <li><b>🎵 Musica di sottofondo</b>: parte da sola quando apri la Cassaforte. Il pulsante con la nota in alto la spegne o la riaccende (l'app ricorda la scelta). In <b>Opzioni → Aspetto</b> scegli lo stile: ✨ Ambient, 🎹 Lounge jazz, 🛸 Cyber o 🎸 Chitarra, oppure un suono della natura: 🌧️ Pioggia, 🌊 Onde del mare, 🐦 Uccellini o 🌲 Foresta. La musica è composta dall'app mentre suona: è originale e funziona anche senza internet. Si ferma da sola quando la cassaforte si blocca o passi a un'altra app.</li>
         <li><b>🎧 La mia musica</b>: in <b>Opzioni → Aspetto → La mia musica</b> tocca <b>➕ Aggiungi canzoni dal telefono</b> e scegli fino a <b>5 canzoni</b> (MP3 o altri file audio, max 25 MB l'una). Suonano in fila e poi ricominciano; con ▶ scegli quale ascoltare, con ✕ la togli. Le canzoni restano solo su quel telefono (non vanno nel backup né sul Cloud). Su iPhone si scelgono dall'app <b>File</b>: i brani di Apple Music e Spotify sono protetti e non si possono usare.</li>
         <li><b>🎨 Colore della cassaforte</b>: in <b>Opzioni → Aspetto</b> scegli tra Oro, Smeraldo, Rubino, Zaffiro e Ametista.</li>
-        <li><b>📋 Schede o Elenco</b>: il pulsante accanto a <b>+ Aggiungi</b> cambia la vista. A <b>schede</b> vedi tutto di ogni account; a <b>elenco</b> vedi una riga compatta per account con i pulsanti rapidi per copiare utente e password e per modificare. L'app ricorda la tua scelta.</li>
+        <li><b>📋 Schede o Elenco</b>: il pulsante accanto a <b>+ Aggiungi</b> cambia la vista. A <b>schede</b> vedi tutto di ogni account; a <b>elenco</b> vedi una riga compatta per account con i pulsanti rapidi per copiare utente e password e per modificare, e toccando l'<b>icona</b> (o il nome) apri subito la scheda completa con note, foto, <b>Mostra</b> e <b>Sito</b> (tocca di nuovo l'icona o ▲ per richiuderla). L'app ricorda la tua scelta.</li>
         <li><b>💯 Pannello Salute Password</b>: in cima alla lista un cerchio colorato dà un punteggio da 0 a 100 (verde = ottimo, giallo = da migliorare, rosso = a rischio). Tocca <b>Vedi quali →</b> per vedere subito le password deboli, riutilizzate o vecchie.</li>
         <li><b>🌙 Giorno / Notte</b>: il pulsante con la luna o il sole nella barra in alto passa dal tema chiaro a quello scuro.</li>
         <li><b>🛡️ Controllo Salute Password</b>: l'app segnala automaticamente con un badge rosso le <b>password deboli</b>, <b>riutilizzate su più siti</b> o <b>più vecchie di 1 anno</b>, e aggiunge il filtro rapido <b>⚠️ Da controllare</b> in cima alla lista.</li>
@@ -1198,7 +1207,7 @@ li.ln:first-child{border-top:0}
       <li><b>Categorie con simbolo e colore</b>: ✉️ Email, 👥 Social, 🏦 Banca, 💼 Lavoro, 🛒 Shopping, 🎬 Svago, 💡 Utenze, ✈️ Viaggi, 🏛️ Pubblica Amm., 📶 Wi-Fi, 📝 Note… e quelle che crei tu.</li>
       <li><b>📂 Tendina delle categorie</b> con il numero di schede di ognuna, oltre alla riga che scorre.</li>
       <li><b>⭐ Preferiti</b>, <b>ricerca istantanea</b> e ordine <b>A→Z, Recenti o Categoria</b>.</li>
-      <li><b>📋 Vista a schede o a elenco compatto</b>, a tua scelta.</li>
+      <li><b>📋 Vista a schede o a elenco compatto</b>, a tua scelta (nell'elenco basta toccare l'icona di una riga per aprire la scheda completa).</li>
     </ul></section>
 
     <section class="feat-g"><h2>✨ Ti aiuta mentre scrivi</h2><ul>
